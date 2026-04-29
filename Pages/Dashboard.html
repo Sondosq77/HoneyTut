@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --panel: #ffffff;
+      --panel-soft: #fbfaf7;
+      --text: #1f1d1a;
+      --muted: #8d877e;
+      --line: #ece5db;
+      --brand: #c96b2c;
+      --brand-dark: #1d1d1d;
+      --brand-soft: #f2e1d3;
+      --success: #3b7d3b;
+      --warning: #cc8b1f;
+      --danger: #b54747;
+      --shadow: 0 18px 40px rgba(28, 22, 13, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #faf7f1 0%, #f4efe8 100%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 285px 1fr;
+    }
+
+    .sidebar {
+      background: #fffaf4;
+      border-right: 1px solid var(--line);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      visibility: hidden;
+    }
+    .sidebar.ready {
+  visibility: visible;
+}
+
+    .logout-container {
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    .logout-side {
+      color: var(--danger);
+    }
+
+    .logout-side .nav-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(181, 71, 71, 0.1);
+      color: var(--danger);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .logout-side:hover {
+      background: #ffecec;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 10px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #d77b32, #b75a20);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 12px 28px rgba(201, 107, 44, 0.28);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-badge img {
+      width: 150%;
+      height: 150%;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #2d2924;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.2s ease;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+    background: var(--brand-soft);
+    }
+
+    .nav-item.active {
+    background: var(--brand-soft);
+    color: #8a4518;
+    box-shadow: none;
+  }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .arrow {
+      font-size: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .nav-group.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-left: 42px;
+    }
+
+    .submenu.show {
+      display: flex;
+    }
+
+    .sub-link {
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      transition: 0.2s ease;
+    }
+
+    .sub-link:hover {
+      background: #f4ede3;
+      color: var(--text);
+    }
+
+    .sub-link.active {
+      background: var(--brand-soft);
+      color: #8a4518;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .search {
+      flex: 1;
+      max-width: 420px;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: #f6f2ec;
+      padding: 14px 44px 14px 18px;
+      border-radius: 16px;
+      color: var(--text);
+    }
+
+    .search span {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 16px;
+      border-left: 1px solid var(--line);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #d9d0c3, #b9a68f);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .user-box h4 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .user-box p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section-title {
+      margin: 24px 4px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .section-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-number {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .stat-label {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .panel-head p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 260px;
+      padding: 16px 6px 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .bar-group {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      height: 100%;
+    }
+
+    .bar {
+      width: 18px;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .bar.dark {
+      background: #212121;
+    }
+
+    .bar.soft {
+      background: #bfb7ab;
+    }
+
+    .bar.honey {
+      background: #c96b2c;
+    }
+
+    .x-axis {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .inventory-chart-wrapper {
+      width: 100%;
+    }
+
+    .inventory-placeholder {
+      min-height: 320px;
+      border: 1px dashed var(--line);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f8f3ec 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .inventory-placeholder-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--brand-soft);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .inventory-placeholder h4 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .inventory-placeholder p {
+      margin: 0;
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .status-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 340px;
+      position: relative;
+    }
+
+    .hex {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: grid;
+      place-items: center;
+    }
+
+    .hex .shape-a,
+    .hex .shape-b {
+      position: absolute;
+      clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .hex .shape-a {
+      width: 132px;
+      height: 132px;
+      background: #1f1f1f;
+      left: 26px;
+      top: 42px;
+      transform: rotate(-14deg);
+      animation: pulseHexA 2.8s ease-in-out infinite;
+    }
+
+    .hex .shape-b {
+      width: 115px;
+      height: 115px;
+      background: #a8a198;
+      right: 18px;
+      top: 56px;
+      transform: rotate(4deg);
+      animation: pulseHexB 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseHexA {
+      0%, 40%, 100% {
+        transform: rotate(-14deg) scale(1);
+      }
+      20% {
+        transform: rotate(-14deg) scale(1.08);
+      }
+    }
+
+    @keyframes pulseHexB {
+      0%, 40%, 100% {
+        transform: rotate(4deg) scale(1);
+      }
+      60% {
+        transform: rotate(4deg) scale(1.08);
+      }
+      80% {
+        transform: rotate(4deg) scale(1);
+      }
+    }
+
+    .center-note {
+      position: absolute;
+      z-index: 3;
+      background: white;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status-dots span {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #222;
+      border-radius: 50%;
+      animation: dotBlink 2.4s ease-in-out infinite;
+    }
+
+    .status-dots span:nth-child(1) { top: 20px; left: 50%; }
+    .status-dots span:nth-child(2) { top: 60px; left: 12px; animation-delay: 0.2s; }
+    .status-dots span:nth-child(3) { top: 66px; right: 8px; animation-delay: 0.4s; }
+    .status-dots span:nth-child(4) { bottom: 34px; left: 22px; animation-delay: 0.6s; }
+    .status-dots span:nth-child(5) { bottom: 28px; right: 18px; animation-delay: 0.8s; }
+    .status-dots span:nth-child(6) { top: 145px; left: 4px; animation-delay: 1s; }
+    .status-dots span:nth-child(7) { top: 150px; right: 3px; animation-delay: 1.2s; }
+    .status-dots span:nth-child(8) { top: 108px; left: 64px; animation-delay: 1.4s; }
+    .status-dots span:nth-child(9) { top: 98px; right: 55px; animation-delay: 1.6s; }
+
+    @keyframes dotBlink {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+    }
+
+    .status-legend {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-legend strong {
+      color: var(--text);
+      margin-right: 6px;
+    }
+
+    .activity-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+    }
+
+    .activity-table th,
+    .activity-table td {
+      padding: 16px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .activity-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .activity-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .type-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--brand-soft);
+    }
+
+    .status {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status.received,
+    .status.completed,
+    .status.done {
+      background: #eaf6ea;
+      color: var(--success);
+    }
+
+    .status.progress {
+      background: #fff1dc;
+      color: var(--warning);
+    }
+
+    .status.pending {
+      background: #f8e5e5;
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1350px) {
+      .stats {
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .content {
+        padding: 16px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .user-box {
+        border-left: 0;
+        padding-left: 0;
+      }
+
+      .activity-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">
+          <img src="../images/logo1.png" alt="Honeytut Logo" />
+        </div>
+        <div>
+          <h1>Honeytut</h1>
+          <p>Kuwaiti Honey Company</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item active" id="nav-dashboard" href="Dashboard.html">
+          <span class="nav-left">
+            <span>Dashboard</span>
+          </span>
+        </a>
+
+        <div class="nav-group" id="hrGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('hrMenu', 'hrGroup')">
+            <span class="nav-left">
+              <span>HR</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+
+          <div class="submenu" id="hrMenu">
+            <a class="sub-link" id="nav-hr-employees" href="HR-Employees.html">Employees</a>
+            <a class="sub-link" id="nav-hr-auth" href="HR-Authentication.html">Authentication</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="procurementGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('procurementMenu', 'procurementGroup')">
+            <span class="nav-left">
+              <span>Procurement</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+
+          <div class="submenu" id="procurementMenu">
+            <a class="sub-link" id="nav-suppliers" href="Procurement-Suppliers.html">Suppliers</a>
+            <a class="sub-link" id="nav-purchase-orders" href="Procurement-PurchaseOrders.html">Purchase Orders</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="inventoryGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('inventoryMenu', 'inventoryGroup')">
+            <span class="nav-left">
+              <span>Inventory</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+
+          <div class="submenu" id="inventoryMenu">
+            <a class="sub-link" id="nav-raw-materials" href="Inventory-RawMaterials.html">Raw Materials</a>
+            <a class="sub-link" id="nav-finished-products" href="Inventory-FinishedProducts.html">Finished Products</a>
+            <a class="sub-link" id="nav-low-stock" href="Inventory-LowStock.html">Low Stock Alert</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="productionGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('productionMenu', 'productionGroup')">
+            <span class="nav-left">
+              <span>Production</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+
+          <div class="submenu" id="productionMenu">
+            <a class="sub-link" id="nav-production-orders" href="Production-Orders.html">Production Orders</a>
+            <a class="sub-link" id="nav-bom" href="Production-BOM.html">BOM</a>
+            <a class="sub-link" id="nav-execute-production" href="Production-Execute.html">Execute Production</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="salesGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('salesMenu', 'salesGroup')">
+            <span class="nav-left">
+              <span>Sales</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+
+          <div class="submenu" id="salesMenu">
+            <a class="sub-link" id="nav-sales-transactions" href="Sales-Transactions.html">Sales Transactions</a>
+            <a class="sub-link" id="nav-add-sale" href="Sales-AddSale.html">Add Sale</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="accountingGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('accountingMenu', 'accountingGroup')">
+            <span class="nav-left">
+              <span>Accounting</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+
+          <div class="submenu" id="accountingMenu">
+            <a class="sub-link" id="nav-financial-transactions" href="Accounting-Transactions.html">Financial Transactions</a>
+            <a class="sub-link" id="nav-payments" href="Accounting-Payments.html">Payments</a>
+          </div>
+        </div>
+
+        <div class="logout-container">
+          <button class="nav-item logout-side" type="button" onclick="logout()">
+            <span class="nav-left">
+              <span class="nav-icon">↪</span>
+              <span>Logout</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="search">
+          <input type="text" id="searchInput" placeholder="Search employees, suppliers, products..." />
+          <span>⌕</span>
+        </div>
+
+        <div class="top-actions">
+          <div class="user-box">
+            <div>
+              <h4 id="topUserName">Loading...</h4>
+              <p id="topUserRole">User</p>
+            </div>
+            <div class="avatar" id="topUserAvatar">U</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <div>
+          <h2>Overview</h2>
+          <p>Welcome to Honeytut Company.</p>
+        </div>
+        <div class="pill">Live</div>
+      </div>
+
+      <section class="stats">
+        <article class="stat-card">
+          <div>
+            <p class="stat-number" id="totalEmployees">0</p>
+            <p class="stat-label">Total Employees</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div>
+            <p class="stat-number" id="activeSuppliers">0</p>
+            <p class="stat-label">Active Suppliers</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div>
+            <p class="stat-number" id="rawMaterials">0</p>
+            <p class="stat-label">Raw Materials</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div>
+            <p class="stat-number" id="finishedProducts">0</p>
+            <p class="stat-label">Finished Products</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div>
+            <p class="stat-number" id="lowStockAlerts">0</p>
+            <p class="stat-label">Low Stock Alerts</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid-main">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Inventory Activity</h3>
+              <p>Purchases, production usage, and sales movement over 7 days.</p>
+            </div>
+            <div class="pill">Live</div>
+          </div>
+
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#212121"></span>Materials Added</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#bfb7ab"></span>Materials Used</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#c96b2c"></span>Products Sold</span>
+          </div>
+
+          <div class="inventory-chart-wrapper">
+            <div id="inventoryEmptyState" class="inventory-placeholder">
+              <div class="inventory-placeholder-icon">📊</div>
+              <h4>No inventory analytics yet</h4>
+              <p>
+                This section will show inventory movement once purchases, production,
+                and sales data are added to the system.
+              </p>
+            </div>
+
+            <div id="inventoryChart" class="bar-chart" style="display: none;"></div>
+            <div id="inventoryXAxis" class="x-axis" style="display: none;"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Production Status</h3>
+              <p>Current production workflow overview.</p>
+            </div>
+            <div class="pill">Live</div>
+          </div>
+
+          <div class="status-wrap">
+            <div class="hex">
+              <div class="shape-b"></div>
+              <div class="shape-a"></div>
+
+              <div class="center-note">
+                <span id="activeProductionOrders">0</span> Active Orders
+              </div>
+
+              <div class="status-dots">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-legend">
+            <div><strong id="completedOrders">0</strong> Completed</div>
+            <div><strong id="inProgressOrders">0</strong> In Progress</div>
+            <div><strong id="pendingOrders">0</strong> Pending</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Recent Activities</h3>
+            <p>Latest transactions across procurement, production, and sales.</p>
+          </div>
+          <div class="pill">Today</div>
+        </div>
+
+        <table class="activity-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Details</th>
+              <th>Reference</th>
+              <th>Department</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentActivitiesBody">
+            <tr>
+              <td colspan="6" class="empty-state">Loading dashboard data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById("searchInput");
+
+    function toggleMenu(menuId, groupId) {
+      const menu = document.getElementById(menuId);
+      const group = document.getElementById(groupId);
+
+      if (!menu || !group) return;
+
+      menu.classList.toggle("show");
+      group.classList.toggle("open");
+    }
+
+    function setTopUser(user) {
+      const topUserName = document.getElementById("topUserName");
+      const topUserRole = document.getElementById("topUserRole");
+      const topUserAvatar = document.getElementById("topUserAvatar");
+
+      if (topUserName) {
+        topUserName.textContent = user.name || "User";
+      }
+
+      if (topUserRole) {
+        topUserRole.textContent = user.role === "admin" ? "System Admin" : "User";
+      }
+
+      if (topUserAvatar) {
+        const initials = (user.name || "U")
+          .split(" ")
+          .map((part) => part[0])
+          .join("")
+          .toUpperCase()
+          .slice(0, 2);
+
+        topUserAvatar.textContent = initials;
+      }
+    }
+
+    function hideEmptyGroups() {
+      const groups = [
+        { groupId: "hrGroup", menuId: "hrMenu" },
+        { groupId: "procurementGroup", menuId: "procurementMenu" },
+        { groupId: "inventoryGroup", menuId: "inventoryMenu" },
+        { groupId: "productionGroup", menuId: "productionMenu" },
+        { groupId: "salesGroup", menuId: "salesMenu" },
+        { groupId: "accountingGroup", menuId: "accountingMenu" }
+      ];
+
+      groups.forEach(({ groupId, menuId }) => {
+        const group = document.getElementById(groupId);
+        const menu = document.getElementById(menuId);
+        if (!group || !menu) return;
+
+        const visibleLinks = [...menu.querySelectorAll("a")].filter(
+          (link) => link.style.display !== "none"
+        );
+
+        if (visibleLinks.length === 0) {
+          group.style.display = "none";
+        }
+      });
+    }
+
+    async function applyUserPermissions() {
+      try {
+        const res = await fetch("/me");
+        const data = await res.json();
+
+        if (!data.success || !data.user) {
+          window.location.href = "loginpage.html";
+          return null;
+        }
+
+        const user = data.user;
+        const permissions = user.permissions || [];
+
+        setTopUser(user);
+
+        if (user.role !== "admin" && !permissions.includes("Dashboard")) {
+          alert("You do not have access to Dashboard.");
+          window.location.href = "loginpage.html";
+          return null;
+        }
+
+        if (user.role === "admin") {
+          return user;
+        }
+
+        const navMap = {
+          "Dashboard": "nav-dashboard",
+          "HR Employees": "nav-hr-employees",
+          "HR Authentication": "nav-hr-auth",
+          "Suppliers": "nav-suppliers",
+          "Purchase Orders": "nav-purchase-orders",
+          "Raw Materials": "nav-raw-materials",
+          "Finished Products": "nav-finished-products",
+          "Low Stock Alert": "nav-low-stock",
+          "Production Orders": "nav-production-orders",
+          "BOM": "nav-bom",
+          "Execute Production": "nav-execute-production",
+          "Sales Transactions": "nav-sales-transactions",
+          "Add Sale": "nav-add-sale",
+          "Financial Transactions": "nav-financial-transactions",
+          "Payments": "nav-payments",
+          "Revenue": "nav-revenue"
+        };
+
+        Object.entries(navMap).forEach(([perm, id]) => {
+          const el = document.getElementById(id);
+          if (el && !permissions.includes(perm)) {
+            el.style.display = "none";
+          }
+        });
+
+        hideEmptyGroups();
+        return user;
+      } catch (error) {
+        console.error("Permission load failed:", error);
+        window.location.href = "loginpage.html";
+        return null;
+      }
+    }
+
+    function renderInventoryChart(data = []) {
+      const emptyState = document.getElementById("inventoryEmptyState");
+      const chart = document.getElementById("inventoryChart");
+      const xAxis = document.getElementById("inventoryXAxis");
+
+      if (!emptyState || !chart || !xAxis) return;
+
+      if (!Array.isArray(data) || data.length === 0) {
+        emptyState.style.display = "flex";
+        chart.style.display = "none";
+        xAxis.style.display = "none";
+        chart.innerHTML = "";
+        xAxis.innerHTML = "";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      chart.style.display = "flex";
+      xAxis.style.display = "grid";
+
+      const maxValue = Math.max(
+        ...data.flatMap((day) => [
+          Number(day.materialsAdded || 0),
+          Number(day.materialsUsed || 0),
+          Number(day.productsSold || 0)
+        ]),
+        1
+      );
+
+      chart.innerHTML = data
+        .map((day) => {
+          const addedHeight = ((Number(day.materialsAdded || 0) / maxValue) * 100);
+          const usedHeight = ((Number(day.materialsUsed || 0) / maxValue) * 100);
+          const soldHeight = ((Number(day.productsSold || 0) / maxValue) * 100);
+
+          return `
+            <div class="bar-group">
+              <div class="bar dark" style="height: ${addedHeight}%"></div>
+              <div class="bar soft" style="height: ${usedHeight}%"></div>
+              <div class="bar honey" style="height: ${soldHeight}%"></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      xAxis.innerHTML = data
+        .map((day) => `<span>${day.label || ""}</span>`)
+        .join("");
+    }
+
+    function applyDashboardSearch() {
+      const value = (searchInput?.value || "").trim().toLowerCase();
+
+      const statCards = document.querySelectorAll(".stat-card");
+      const activityRows = document.querySelectorAll("#recentActivitiesBody tr");
+
+      statCards.forEach((card) => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = !value || text.includes(value) ? "" : "none";
+      });
+
+      activityRows.forEach((row) => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = !value || text.includes(value) ? "" : "none";
+      });
+    }
+
+    async function safeJsonFetch(url, fallback) {
+      try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          console.error(`Request failed for ${url}:`, response.status);
+          return fallback;
+        }
+
+        return await response.json();
+      } catch (error) {
+        console.error(`Fetch failed for ${url}:`, error);
+        return fallback;
+      }
+    }
+
+    function toggleNotifications() {
+      const notificationBox = document.getElementById("notificationBox");
+      if (notificationBox) {
+        notificationBox.classList.toggle("show");
+      }
+    }
+
+    async function loadDashboard() {
+      const tbody = document.getElementById("recentActivitiesBody");
+      if (!tbody) return;
+
+      try {
+        const [summary, production, activities, inventory, rawMaterialsList] = await Promise.all([
+          safeJsonFetch("/api/dashboard/summary", {
+            totalEmployees: 0,
+            activeSuppliers: 0,
+            rawMaterials: 0,
+            finishedProducts: 0,
+            lowStockAlerts: 0
+          }),
+          safeJsonFetch("/api/dashboard/production-status", {
+            activeOrders: 0,
+            completed: 0,
+            inProgress: 0,
+            pending: 0
+          }),
+          safeJsonFetch("/api/dashboard/recent-activities", []),
+          safeJsonFetch("/api/dashboard/inventory-activity", []),
+          safeJsonFetch("/api/raw-materials", [])
+        ]);
+
+        const totalRawMaterialQuantity = Array.isArray(rawMaterialsList)
+          ? rawMaterialsList.reduce((sum, material) => {
+              return sum + Number(material.quantity || 0);
+            }, 0)
+          : 0;
+
+        document.getElementById("totalEmployees").textContent = summary.totalEmployees ?? 0;
+        document.getElementById("activeSuppliers").textContent = summary.activeSuppliers ?? 0;
+        document.getElementById("rawMaterials").textContent = totalRawMaterialQuantity;
+        document.getElementById("finishedProducts").textContent = summary.finishedProducts ?? 0;
+        document.getElementById("lowStockAlerts").textContent = summary.lowStockAlerts ?? 0;
+
+        document.getElementById("activeProductionOrders").textContent = production.activeOrders ?? 0;
+        document.getElementById("completedOrders").textContent = production.completed ?? 0;
+        document.getElementById("inProgressOrders").textContent = production.inProgress ?? 0;
+        document.getElementById("pendingOrders").textContent = production.pending ?? 0;
+
+        renderInventoryChart(Array.isArray(inventory) ? inventory : []);
+
+        if (!Array.isArray(activities) || activities.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="empty-state">No recent activities found.</td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = activities
+          .map(
+            (item) => `
+              <tr>
+                <td>
+                  <span class="activity-type">
+                    <span class="type-badge">${item.icon || "•"}</span>
+                    ${item.type || ""}
+                  </span>
+                </td>
+                <td>${item.details || ""}</td>
+                <td>${item.reference || ""}</td>
+                <td>${item.department || ""}</td>
+                <td>${item.date || ""}</td>
+                <td>
+                  <span class="status ${item.statusClass || "pending"}">
+                    ${item.status || "Pending"}
+                  </span>
+                </td>
+              </tr>
+            `
+          )
+          .join("");
+      } catch (error) {
+        console.error("Failed to load dashboard:", error);
+
+        renderInventoryChart([]);
+
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">Could not load recent activities.</td>
+          </tr>
+        `;
+      }
+    }
+
+    async function logout() {
+      try {
+        const response = await fetch("/api/logout", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Logout failed");
+        }
+
+        window.location.href = "/login";
+      } catch (error) {
+        console.error("Logout error:", error);
+        alert(error.message || "Could not logout.");
+      }
+    }
+
+     window.addEventListener("DOMContentLoaded", async () => {
+      if (searchInput) {
+        searchInput.addEventListener("input", applyDashboardSearch);
+      }
+
+        const user = await applyUserPermissions();
+        if (!user) return;
+
+        document.querySelector(".sidebar").classList.add("ready");
+
+        loadDashboard();
+      });
+  </script>
+</body>
+</html>

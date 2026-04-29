@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Honeytut - Sales Transactions</title>
+
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --panel: #ffffff;
+      --panel-soft: #fbfaf7;
+      --text: #1f1d1a;
+      --muted: #8d877e;
+      --line: #ece5db;
+      --brand: #c96b2c;
+      --brand-dark: #1d1d1d;
+      --brand-soft: #f2e1d3;
+      --success: #3b7d3b;
+      --warning: #cc8b1f;
+      --danger: #b54747;
+      --info: #3558b7;
+      --shadow: 0 18px 40px rgba(28, 22, 13, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #faf7f1 0%, #f4efe8 100%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 285px 1fr;
+    }
+
+    .sidebar {
+      background: #fffaf4;
+      border-right: 1px solid var(--line);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      visibility: hidden;
+    }
+    .sidebar.ready {
+  visibility: visible;
+}
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 10px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #d77b32, #b75a20);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 12px 28px rgba(201, 107, 44, 0.28);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-badge img {
+      width: 150%;
+      height: 150%;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #2d2924;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.2s ease;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--brand-soft);
+    }
+
+    .nav-item.active {
+      background: var(--brand-soft);
+      color: #8a4518;
+      box-shadow: none;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.06);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-icon {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .arrow {
+      font-size: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .nav-group.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-left: 42px;
+    }
+
+    .submenu.show {
+      display: flex;
+    }
+
+    .sub-link {
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      transition: 0.2s ease;
+    }
+
+    .sub-link:hover {
+      background: #f4ede3;
+      color: var(--text);
+    }
+
+    .sub-link.active {
+      background: var(--brand-soft);
+      color: #8a4518;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+
+    .search {
+      flex: 1;
+      max-width: 470px;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: #f6f2ec;
+      padding: 14px 44px 14px 18px;
+      border-radius: 16px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .search span {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 16px;
+      border-left: 1px solid var(--line);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #d9d0c3, #b9a68f);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .user-box h4 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .user-box p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .message-bar {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .message-bar.show {
+      display: block;
+    }
+
+    .message-bar.success {
+      background: #eaf6ea;
+      color: var(--success);
+      border: 1px solid #d7edd7;
+    }
+
+    .message-bar.error {
+      background: #fff2f2;
+      color: var(--danger);
+      border: 1px solid #f2d4d4;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .page-header h2 {
+      margin: 0;
+      font-size: 30px;
+    }
+
+    .page-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .primary-btn {
+      border: 0;
+      background: var(--brand);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.95;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .panel-head p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1100px;
+    }
+
+    th, td {
+      padding: 16px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .small-btn.delete {
+      color: var(--danger);
+      border-color: #f1d2d2;
+      background: #fff7f7;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 12px;
+      font-size: 14px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 16, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: #fff;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .modal-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b463f;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fcfaf7;
+      outline: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .logout-container {
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    .logout-side {
+      color: var(--danger);
+    }
+
+    .logout-side .nav-icon {
+      background: rgba(181, 71, 71, 0.1);
+      color: var(--danger);
+    }
+
+    .logout-side:hover {
+      background: #ffecec;
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .content {
+        padding: 16px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .user-box {
+        border-left: 0;
+        padding-left: 0;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge"><img src="../images/logo1.png" alt="Honeytut Logo"></div>
+        <div>
+          <h1>Honeytut</h1>
+          <p>Kuwaiti Honey Company</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" id="nav-dashboard" href="Dashboard.html">
+          <span class="nav-left">
+            <span>Dashboard</span>
+          </span>
+        </a>
+
+        <div class="nav-group" id="hrGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('hrMenu', 'hrGroup')">
+            <span class="nav-left">
+              <span>HR</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+          <div class="submenu" id="hrMenu">
+            <a class="sub-link" id="nav-hr-employees" href="HR-Employees.html">Employees</a>
+            <a class="sub-link" id="nav-hr-auth" href="HR-Authentication.html">Authentication</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="procurementGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('procurementMenu', 'procurementGroup')">
+            <span class="nav-left">
+              <span>Procurement</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+          <div class="submenu" id="procurementMenu">
+            <a class="sub-link" id="nav-suppliers" href="Procurement-Suppliers.html">Suppliers</a>
+            <a class="sub-link" id="nav-purchase-orders" href="Procurement-PurchaseOrders.html">Purchase Orders</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="inventoryGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('inventoryMenu', 'inventoryGroup')">
+            <span class="nav-left">
+              <span>Inventory</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+          <div class="submenu" id="inventoryMenu">
+            <a class="sub-link" id="nav-raw-materials" href="Inventory-RawMaterials.html">Raw Materials</a>
+            <a class="sub-link" id="nav-finished-products" href="Inventory-FinishedProducts.html">Finished Products</a>
+            <a class="sub-link" id="nav-low-stock" href="Inventory-LowStock.html">Low Stock Alert</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="productionGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('productionMenu', 'productionGroup')">
+            <span class="nav-left">
+              <span>Production</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+          <div class="submenu" id="productionMenu">
+            <a class="sub-link" id="nav-production-orders" href="Production-Orders.html">Production Orders</a>
+            <a class="sub-link" id="nav-bom" href="Production-BOM.html">BOM</a>
+            <a class="sub-link" id="nav-execute-production" href="Production-Execute.html">Execute Production</a>
+          </div>
+        </div>
+
+        <div class="nav-group open" id="salesGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('salesMenu', 'salesGroup')">
+            <span class="nav-left">
+              <span>Sales</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+          <div class="submenu show" id="salesMenu">
+            <a class="sub-link active" id="nav-sales-transactions" href="Sales-Transactions.html">Sales Transactions</a>
+            <a class="sub-link" id="nav-add-sale" href="Sales-AddSale.html">Add Sale</a>
+          </div>
+        </div>
+
+        <div class="nav-group" id="accountingGroup">
+          <button class="nav-item nav-toggle" type="button" onclick="toggleMenu('accountingMenu', 'accountingGroup')">
+            <span class="nav-left">
+              <span>Accounting</span>
+            </span>
+            <span class="arrow">⌄</span>
+          </button>
+          <div class="submenu" id="accountingMenu">
+            <a class="sub-link" id="nav-financial-transactions" href="Accounting-Transactions.html">Financial Transactions</a>
+            <a class="sub-link" id="nav-payments" href="Accounting-Payments.html">Payments</a>
+          </div>
+        </div>
+
+        <div class="logout-container">
+          <button class="nav-item logout-side" type="button" onclick="logout()">
+            <span class="nav-left">
+              <span class="nav-icon">↪</span>
+              <span>Logout</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="search">
+          <input type="text" id="searchInput" placeholder="Search sales by product or customer..." />
+          <span>⌕</span>
+        </div>
+
+        <div class="top-actions">
+          <div class="user-box">
+            <div>
+              <h4 id="topUserName">Loading...</h4>
+              <p id="topUserRole">User</p>
+            </div>
+            <div class="avatar" id="topUserAvatar">U</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-bar" id="messageBar"></div>
+
+      <div class="page-header">
+        <div>
+          <h2>Sales Transactions</h2>
+          <p>View, add, and delete sales transactions while updating finished product stock.</p>
+        </div>
+        <button class="primary-btn" type="button" id="addSaleBtn" onclick="openModal()">+ Add Sale</button>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Sales List</h3>
+            <p>All sales transactions currently stored in the system.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Customer</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody">
+              <tr>
+                <td colspan="8" class="empty-state">Loading sales transactions...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="saleModal">
+    <div class="modal-card">
+      <h3>Add Sale</h3>
+      <p>Fill in the sales transaction details below.</p>
+
+      <form id="saleForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="saleProduct">Product</label>
+            <select id="saleProduct" required>
+              <option value="">Select Product</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="saleCustomer">Customer Name</label>
+            <input type="text" id="saleCustomer" required />
+          </div>
+
+          <div class="form-group">
+            <label for="saleQuantity">Quantity</label>
+            <input type="number" id="saleQuantity" min="1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="salePrice">Unit Price</label>
+            <input type="number" id="salePrice" min="0" step="0.001" required />
+          </div>
+
+          <div class="form-group full">
+            <label for="saleDate">Date</label>
+            <input type="date" id="saleDate" required />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="primary-btn">Save Sale</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  let sales = [];
+  let filteredSales = [];
+  let finishedProducts = [];
+
+  const salesTableBody = document.getElementById("salesTableBody");
+  const saleModal = document.getElementById("saleModal");
+  const saleForm = document.getElementById("saleForm");
+  const searchInput = document.getElementById("searchInput");
+  const messageBar = document.getElementById("messageBar");
+  const saleProduct = document.getElementById("saleProduct");
+  const addSaleBtn = document.getElementById("addSaleBtn");
+
+  function toggleMenu(menuId, groupId) {
+    const menu = document.getElementById(menuId);
+    const group = document.getElementById(groupId);
+    if (!menu || !group) return;
+    menu.classList.toggle("show");
+    group.classList.toggle("open");
+  }
+
+  function setTopUser(user) {
+    const topUserName = document.getElementById("topUserName");
+    const topUserRole = document.getElementById("topUserRole");
+    const topUserAvatar = document.getElementById("topUserAvatar");
+
+    if (topUserName) {
+      topUserName.textContent = user.name || "User";
+    }
+
+    if (topUserRole) {
+      topUserRole.textContent = user.role === "admin" ? "System Admin" : "User";
+    }
+
+    if (topUserAvatar) {
+      const initials = (user.name || "U")
+        .split(" ")
+        .map(part => part[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+
+      topUserAvatar.textContent = initials;
+    }
+  }
+
+  function hideEmptyGroups() {
+    const groups = [
+      { groupId: "hrGroup", menuId: "hrMenu" },
+      { groupId: "procurementGroup", menuId: "procurementMenu" },
+      { groupId: "inventoryGroup", menuId: "inventoryMenu" },
+      { groupId: "productionGroup", menuId: "productionMenu" },
+      { groupId: "salesGroup", menuId: "salesMenu" },
+      { groupId: "accountingGroup", menuId: "accountingMenu" }
+    ];
+
+    groups.forEach(({ groupId, menuId }) => {
+      const group = document.getElementById(groupId);
+      const menu = document.getElementById(menuId);
+      if (!group || !menu) return;
+
+      const visibleLinks = [...menu.querySelectorAll("a")].filter(
+        link => link.style.display !== "none"
+      );
+
+      if (visibleLinks.length === 0) {
+        group.style.display = "none";
+      }
+    });
+  }
+
+  async function applyUserPermissions() {
+    try {
+      const response = await fetch("/me");
+      const data = await response.json();
+
+      if (!data.success || !data.user) {
+        window.location.href = "loginpage.html";
+        return null;
+      }
+
+      const user = data.user;
+      const permissions = user.permissions || [];
+
+      setTopUser(user);
+
+      if (user.role !== "admin" && !permissions.includes("Sales Transactions")) {
+        alert("You do not have access to Sales Transactions.");
+        window.location.href = "Dashboard.html";
+        return null;
+      }
+
+      if (user.role === "admin") {
+        return user;
+      }
+
+      const navMap = {
+        "Dashboard": "nav-dashboard",
+        "HR Employees": "nav-hr-employees",
+        "HR Authentication": "nav-hr-auth",
+        "Suppliers": "nav-suppliers",
+        "Purchase Orders": "nav-purchase-orders",
+        "Raw Materials": "nav-raw-materials",
+        "Finished Products": "nav-finished-products",
+        "Low Stock Alert": "nav-low-stock",
+        "Production Orders": "nav-production-orders",
+        "BOM": "nav-bom",
+        "Execute Production": "nav-execute-production",
+        "Sales Transactions": "nav-sales-transactions",
+        "Add Sale": "nav-add-sale",
+        "Financial Transactions": "nav-financial-transactions",
+        "Payments": "nav-payments",
+        "Revenue": "nav-revenue"
+      };
+
+      Object.entries(navMap).forEach(([perm, id]) => {
+        const el = document.getElementById(id);
+        if (el && !permissions.includes(perm)) {
+          el.style.display = "none";
+        }
+      });
+
+      hideEmptyGroups();
+
+      if (!permissions.includes("Sales Transactions") && addSaleBtn) {
+        addSaleBtn.style.display = "none";
+      }
+
+      return user;
+    } catch (error) {
+      console.error("Permission load failed:", error);
+      window.location.href = "loginpage.html";
+      return null;
+    }
+  }
+
+  function showMessage(text, type = "success") {
+    messageBar.textContent = text;
+    messageBar.className = `message-bar show ${type}`;
+
+    setTimeout(() => {
+      messageBar.className = "message-bar";
+    }, 3000);
+  }
+
+  function openModal() {
+    saleModal.classList.add("show");
+  }
+
+  function closeModal() {
+    saleModal.classList.remove("show");
+    saleForm.reset();
+  }
+
+  function renderProductsDropdown() {
+    saleProduct.innerHTML = `<option value="">Select Product</option>`;
+
+    finishedProducts.forEach((product) => {
+      const option = document.createElement("option");
+      option.value = product.id || product._id;
+      option.textContent = `${product.name} (Stock: ${product.quantity ?? 0})`;
+      saleProduct.appendChild(option);
+    });
+  }
+
+  function renderSales() {
+    salesTableBody.innerHTML = "";
+
+    if (!filteredSales.length) {
+      salesTableBody.innerHTML = `
+        <tr>
+          <td colspan="8" class="empty-state">No sales transactions found.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    filteredSales.forEach((sale) => {
+      const qty = Number(sale.quantity || 0);
+      const price = Number(sale.unitPrice || 0);
+      const total = qty * price;
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${getDisplaySaleId(sale)}</td>
+        <td>${sale.product ?? "-"}</td>
+        <td>${sale.customer ?? "-"}</td>
+        <td>${qty}</td>
+        <td>${price.toFixed(3)} KD</td>
+        <td>${total.toFixed(3)} KD</td>
+        <td>${sale.date ?? "-"}</td>
+        <td>
+          <div class="action-buttons">
+            <button class="small-btn delete" type="button" onclick="deleteSale('${sale.id || sale._id}')">Delete</button>
+          </div>
+        </td>
+      `;
+      salesTableBody.appendChild(row);
+    });
+  }
+
+  function applySearch() {
+    const value = searchInput.value.trim().toLowerCase();
+
+    if (!value) {
+      filteredSales = [...sales];
+      renderSales();
+      return;
+    }
+
+    filteredSales = sales.filter((sale) => {
+      return (
+        (sale.product || "").toLowerCase().includes(value) ||
+        (sale.customer || "").toLowerCase().includes(value)
+      );
+    });
+
+    renderSales();
+  }
+
+  async function loadFinishedProducts() {
+    try {
+      const response = await fetch("/api/finished-products");
+      if (!response.ok) throw new Error("Could not fetch finished products");
+
+      const data = await response.json();
+      finishedProducts = Array.isArray(data)
+        ? data
+        : (data.data || data.products || []);
+
+      renderProductsDropdown();
+    } catch (error) {
+      console.error("Failed to load finished products:", error);
+      finishedProducts = [];
+      renderProductsDropdown();
+    }
+  }
+
+  async function loadSales() {
+    try {
+      salesTableBody.innerHTML = `
+        <tr>
+          <td colspan="8" class="empty-state">Loading sales transactions...</td>
+        </tr>
+      `;
+
+      const response = await fetch("/api/sales");
+      if (!response.ok) throw new Error("Could not fetch sales");
+
+      const data = await response.json();
+      sales = Array.isArray(data)
+        ? data
+        : (data.data || data.sales || []);
+
+      filteredSales = [...sales];
+      renderSales();
+    } catch (error) {
+      console.error("Failed to load sales:", error);
+
+      sales = [];
+      filteredSales = [];
+      salesTableBody.innerHTML = `
+        <tr>
+          <td colspan="8" class="empty-state">Could not load sales transactions.</td>
+        </tr>
+      `;
+    }
+  }
+
+  async function deleteSale(id) {
+    const confirmed = confirm("Are you sure you want to delete this sale?");
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`/api/sales/${id}`, {
+        method: "DELETE"
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.message || "Delete failed");
+
+      sales = sales.filter(sale => String(sale.id || sale._id) !== String(id));
+      filteredSales = filteredSales.filter(sale => String(sale.id || sale._id) !== String(id));
+      renderSales();
+      await loadFinishedProducts();
+      showMessage("Sale deleted successfully.", "success");
+    } catch (error) {
+      console.error("Delete error:", error);
+      showMessage(error.message || "Could not delete sale.", "error");
+    }
+  }
+
+  saleForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const selectedProduct = finishedProducts.find(
+      (product) => String(product.id || product._id) === String(document.getElementById("saleProduct").value)
+    );
+
+    const payload = {
+      product: selectedProduct ? selectedProduct.name : document.getElementById("saleProduct").value,
+      customer: document.getElementById("saleCustomer").value.trim(),
+      quantity: Number(document.getElementById("saleQuantity").value),
+      unitPrice: Number(document.getElementById("salePrice").value),
+      date: document.getElementById("saleDate").value
+    };
+
+    try {
+      const response = await fetch("/api/sales", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.message || "Create sale failed");
+
+      const createdSale = result.data || result;
+      sales.unshift(createdSale);
+      filteredSales = [...sales];
+      renderSales();
+      closeModal();
+      await loadFinishedProducts();
+      showMessage("Sale added successfully and stock updated.", "success");
+    } catch (error) {
+      console.error("Create sale error:", error);
+      showMessage(error.message || "Could not add sale.", "error");
+    }
+  });
+
+  async function logout() {
+    try {
+      const response = await fetch("/api/logout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Logout failed");
+      }
+
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert(error.message || "Could not logout.");
+    }
+  }
+
+  function generateFixedSaleId(id) {
+    const source = String(id || "");
+    let hash = 0;
+
+    for (let i = 0; i < source.length; i++) {
+      hash = ((hash << 5) - hash) + source.charCodeAt(i);
+      hash |= 0;
+    }
+
+    const number = Math.abs(hash % 9000) + 1000;
+    return `ST-${number}`;
+  }
+
+  function getDisplaySaleId(sale) {
+    if (sale.shortId) return sale.shortId;
+    return generateFixedSaleId(sale.id || sale._id);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applySearch);
+  }
+
+  window.addEventListener("click", function(e) {
+    if (e.target === saleModal) {
+      closeModal();
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    const user = await applyUserPermissions();
+    if (!user) return;
+
+    document.querySelector(".sidebar").classList.add("ready");
+
+    await loadFinishedProducts();
+    await loadSales();
+  });
+
+  window.openModal = openModal;
+  window.closeModal = closeModal;
+  window.deleteSale = deleteSale;
+  window.logout = logout;
+</script>
+</body>
+</html>

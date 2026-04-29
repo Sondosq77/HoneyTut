@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Page</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../Pages/loginpage.css">
+</head>
+
+<body>
+  <div class="page">
+    <main class="center-box">
+
+      <div class="logo-wrap">
+        <img src="../images/logo1.png" alt="Honeytut Logo" class="logo-img">
+      </div>
+
+      <form class="form" id="loginForm">
+        <div class="input-wrap">
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Email"
+            required
+          >
+        </div>
+
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Password"
+            required
+          >
+        </div>
+
+        <button class="cta" type="submit">Login</button>
+      </form>
+
+      <p id="message" style="margin-top: 12px; color: red; text-align: center;"></p>
+
+      <div class="help-links">
+        <a href="mailto:support@honeytut.com">Need Help?</a>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      message.textContent = "";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      try {
+        const response = await fetch("/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          window.location.href = data.redirect;
+        } else {
+          message.textContent = data.message || "Login failed";
+        }
+      } catch (error) {
+        console.error("Login error:", error);
+        message.textContent = "Server error. Please try again.";
+      }
+    });
+   
+  </script>
+</body>
+</html>
+</html>
